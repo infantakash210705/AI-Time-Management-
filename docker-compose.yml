@@ -1,0 +1,44 @@
+# One command to run everything:  docker compose up --build   ->  http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: timeai
+      POSTGRES_USER: timeai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-timeai_change_me}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U timeai -d timeai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://timeai:${POSTGRES_PASSWORD:-timeai_change_me}@db:5432/timeai
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      MODEL_DIR: /app/models
+    volumes: [models:/app/models]
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8000:8000"]
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["8080:80"]
+    restart: unless-stopped
+
+  # Free local mail catcher: open http://localhost:8025 to see the reminder e-mails the app sends.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  models:

@@ -1,0 +1,21 @@
+# All packages are free / open source. Ranges are permissive; the exact versions the project was built and tested with are in requirements.lock.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+gunicorn>=22.0
+sqlalchemy>=2.0.30
+psycopg2-binary>=2.9.9
+pydantic>=2.7
+email-validator>=2.1
+PyJWT>=2.7
+bcrypt>=4.1
+cryptography>=42.0
+httpx>=0.27
+icalendar>=5.0
+python-multipart>=0.0.9
+scikit-learn>=1.4
+numpy>=1.26
+joblib>=1.3
+reportlab>=4.0
+prometheus-client>=0.20
+tzdata>=2024.1
+spacy>=3.7

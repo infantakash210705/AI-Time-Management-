@@ -1,0 +1,518 @@
+{
+ "phases": [
+  "Foundation: users, tasks, calendar, tracking, reminders, reports",
+  "AI engine: scheduling, prediction, anomalies, NLP, auto-tracking",
+  "Experience, security, operations, tests and documentation"
+ ],
+ "sections": [
+  {
+   "title": "Functional: User Management",
+   "items": [
+    {
+     "phase": 1,
+     "req": "Maintain profiles for users with preferences and work schedules",
+     "status": "done",
+     "where": "models.User, routers/users.py, Settings page",
+     "verified": "backend/tests/test_features.py (work-hour driven scheduling)"
+    },
+    {
+     "phase": 1,
+     "req": "Role-based access control (employees, managers, administrators)",
+     "status": "done",
+     "where": "deps.py, routers/admin.py, Team/Admin pages",
+     "verified": "backend/tests/test_api_core.py::test_rbac_admin_endpoints"
+    }
+   ]
+  },
+  {
+   "title": "Functional: Task and Project Management",
+   "items": [
+    {
+     "phase": 1,
+     "req": "Create, assign and manage tasks and projects",
+     "status": "done",
+     "where": "routers/tasks.py, routers/projects.py, services/taskops.py, Tasks page",
+     "verified": "backend/tests/test_api_core.py::test_task_lifecycle..., test_projects_and_validation"
+    },
+    {
+     "phase": 1,
+     "req": "Track task progress and deadlines",
+     "status": "done",
+     "where": "Task.progress/status/due_at, progress sliders, overdue flags",
+     "verified": "backend/tests/test_api_core.py::test_task_lifecycle..."
+    }
+   ]
+  },
+  {
+   "title": "Functional: Scheduling",
+   "items": [
+    {
+     "phase": 2,
+     "req": "Automated scheduling of meetings and tasks",
+     "status": "done",
+     "where": "services/scheduling.py, Planner page, assistant",
+     "verified": "backend/tests/test_ai_features.py (scheduling + meeting slots)"
+    },
+    {
+     "phase": 1,
+     "req": "Calendar integration: Outlook, Apple, Thunderbird and Google via free ICS import/export and private subscription URL",
+     "status": "done",
+     "where": "services/ics.py, routers/calendar.py, Planner + Settings",
+     "verified": "backend/tests/test_features.py::test_calendar_events_attendees_ics_roundtrip_and_feed"
+    },
+    {
+     "phase": 1,
+     "req": "Calendar integration: Google Calendar API (optional two-way sync; public calendars via API key)",
+     "status": "ready",
+     "where": "services/google.py, routers/integrations.py",
+     "verified": "Not run against live Google (needs your key / OAuth client). Not-configured and error paths are tested"
+    }
+   ]
+  },
+  {
+   "title": "Functional: Time Tracking",
+   "items": [
+    {
+     "phase": 1,
+     "req": "Manual time tracking for tasks and projects",
+     "status": "done",
+     "where": "routers/timetrack.py (timer + manual entries), Time tracker page",
+     "verified": "backend/tests/test_features.py::test_timer_manual_entries_and_validation"
+    },
+    {
+     "phase": 2,
+     "req": "Automatic time tracking for tasks and projects",
+     "status": "done",
+     "where": "tracker-agent/agent.py, timeops.ingest (links windows to tasks)",
+     "verified": "backend/tests/test_features.py::test_automatic_tracking_ingest..."
+    },
+    {
+     "phase": 1,
+     "req": "Record time spent on various activities and tasks",
+     "status": "done",
+     "where": "TimeEntry (category, task, project, source), entries table",
+     "verified": "backend/tests/test_features.py"
+    }
+   ]
+  },
+  {
+   "title": "Functional: Productivity Monitoring",
+   "items": [
+    {
+     "phase": 1,
+     "req": "Track task completion rates and productive vs non-productive time",
+     "status": "done",
+     "where": "services/metrics.py (DailyMetric), reports.py, Dashboard",
+     "verified": "backend/tests/test_features.py::test_reports_csv_pdf_and_permissions"
+    },
+    {
+     "phase": 2,
+     "req": "Provide insights and reports on productivity",
+     "status": "done",
+     "where": "AI insights page, weekly review, productivity trend report",
+     "verified": "backend/tests/test_features.py::test_admin_retrain_and_recommendations"
+    }
+   ]
+  },
+  {
+   "title": "Functional: Reminders and Notifications",
+   "items": [
+    {
+     "phase": 1,
+     "req": "Automated reminders for deadlines, meetings and important tasks (24 h, 2 h, overdue, 15 min before meetings and focus blocks)",
+     "status": "done",
+     "where": "services/reminders.py + background loop in main.py",
+     "verified": "backend/tests/test_features.py::test_reminders_are_generated_once..."
+    },
+    {
+     "phase": 1,
+     "req": "Notification system for updates and changes (in-app bell, desktop notifications)",
+     "status": "done",
+     "where": "services/notifications.py, Bell in App.jsx, taskops hooks",
+     "verified": "backend/tests/test_api_core.py::test_task_lifecycle..."
+    },
+    {
+     "phase": 1,
+     "req": "E-mail notifications through any free SMTP server (Mailpit bundled for local testing)",
+     "status": "ready",
+     "where": "notifications.send_email, docker-compose mailpit",
+     "verified": "Only exercised once SMTP is configured; failures never break requests"
+    }
+   ]
+  },
+  {
+   "title": "Functional: Reporting and Analytics",
+   "items": [
+    {
+     "phase": 1,
+     "req": "Generate reports on time usage, productivity trends and task completion (CSV and PDF export)",
+     "status": "done",
+     "where": "services/reports.py, Reports page",
+     "verified": "backend/tests/test_features.py::test_reports_csv_pdf_and_permissions"
+    },
+    {
+     "phase": 1,
+     "req": "Dashboards for users and managers to monitor performance and time management",
+     "status": "done",
+     "where": "Dashboard (day ribbon), Team, Project balance pages",
+     "verified": "backend/tests/test_features.py::test_dashboards_team_view_and_balance"
+    }
+   ]
+  },
+  {
+   "title": "Non-functional: Scalability and Performance",
+   "items": [
+    {
+     "phase": 3,
+     "req": "Handle a large number of users and tasks efficiently (stateless API, pooled DB connections, indexes, pagination, multiple workers)",
+     "status": "done",
+     "where": "database.py, models.py indexes, Dockerfile gunicorn workers",
+     "verified": "Designed for it; no load test was run"
+    },
+    {
+     "phase": 3,
+     "req": "Fast and responsive scheduling, tracking and reporting (GZip, memoised model scores, cached models)",
+     "status": "done",
+     "where": "main.py, scheduling.sc(), productivity cache",
+     "verified": "Scheduler runtime on the demo data is well under a second per user (docs/ML_VALIDATION.md)"
+    }
+   ]
+  },
+  {
+   "title": "Non-functional: Security",
+   "items": [
+    {
+     "phase": 3,
+     "req": "Secure storage of user data (bcrypt passwords, Fernet-encrypted OAuth tokens, validated input, RBAC)",
+     "status": "done",
+     "where": "security.py, deps.py, schemas.py",
+     "verified": "backend/tests/test_api_core.py"
+    },
+    {
+     "phase": 3,
+     "req": "Secure transmission (HTTPS with HSTS; Caddy gives free automatic certificates)",
+     "status": "ready",
+     "where": "main.py HSTS header, docs/DEPLOYMENT.md",
+     "verified": "Needs your domain; local runs use HTTP"
+    },
+    {
+     "phase": 3,
+     "req": "Rate limiting, security headers, CSV-injection guard, secret calendar URLs, audit log",
+     "status": "done",
+     "where": "security.RateLimiter, main.py, reports.to_csv, AuditLog",
+     "verified": "backend/tests/test_api_core.py::test_login_rate_limit, test_health_and_security_headers"
+    },
+    {
+     "phase": 3,
+     "req": "Data privacy and compliance: data export and account erasure (GDPR-style rights)",
+     "status": "done",
+     "where": "routers/users.py (export, delete)",
+     "verified": "backend/tests/test_api_core.py::test_privacy_export_and_delete"
+    }
+   ]
+  },
+  {
+   "title": "Non-functional: User Experience",
+   "items": [
+    {
+     "phase": 3,
+     "req": "Intuitive, user-friendly interface for all users (day ribbon, natural-language bar, voice, responsive layout, labelled controls, keyboard focus)",
+     "status": "done",
+     "where": "frontend/src (12 pages)",
+     "verified": "Frontend renders against the live API in frontend/src/smoke.test.jsx; no manual browser review was possible"
+    }
+   ]
+  },
+  {
+   "title": "AI: Automated Scheduling",
+   "items": [
+    {
+     "phase": 2,
+     "req": "Use AI to schedule meetings, tasks and projects from preferences and availability",
+     "status": "done",
+     "where": "scheduling.auto_schedule / find_meeting_slots (project tasks scheduled to project deadlines)",
+     "verified": "backend/tests/test_ai_features.py::test_auto_schedule_..., test_meeting_slots_..."
+    },
+    {
+     "phase": 2,
+     "req": "Optimise scheduling to minimise conflicts and maximise efficiency",
+     "status": "done",
+     "where": "Peak-hour placement, buffers, daily load cap, conflict self-check = 0",
+     "verified": "backend/tests/test_ai_features.py::test_auto_schedule_..., test_daily_cap...; docs/ML_VALIDATION.md baseline comparison"
+    }
+   ]
+  },
+  {
+   "title": "AI: Time Allocation Optimization",
+   "items": [
+    {
+     "phase": 2,
+     "req": "Recommend optimal time allocation for tasks and projects from historical data and productivity patterns",
+     "status": "done",
+     "where": "services/allocation.py (estimate correction, capacity sharing, per-project hours)",
+     "verified": "backend/tests/test_ai_features.py::test_estimate_correction_learns_from_history"
+    },
+    {
+     "phase": 2,
+     "req": "Adjust schedules dynamically based on workload and priorities",
+     "status": "done",
+     "where": "scheduling.rebalance, POST /schedule/rebalance, deadline feasibility check",
+     "verified": "backend/tests/test_ai_features.py::test_scheduler_flags_impossible_deadlines...; test_features.py::test_admin_retrain_and_recommendations"
+    }
+   ]
+  },
+  {
+   "title": "AI: Productivity Prediction",
+   "items": [
+    {
+     "phase": 2,
+     "req": "Predict productivity from history, task types and personal work patterns",
+     "status": "done",
+     "where": "services/productivity.py (GradientBoosting + circadian prior; features: hour, weekday, category)",
+     "verified": "backend/tests/test_ai_features.py::test_productivity_model_learns_peak_hours"
+    },
+    {
+     "phase": 2,
+     "req": "Identify periods of high and low productivity",
+     "status": "done",
+     "where": "productivity.windows, heat-map, 7-day forecast",
+     "verified": "backend/tests/test_ai_features.py::test_productivity_model_learns_peak_hours"
+    }
+   ]
+  },
+  {
+   "title": "AI: Anomaly Detection",
+   "items": [
+    {
+     "phase": 2,
+     "req": "Detect unusual patterns indicating procrastination or burnout",
+     "status": "done",
+     "where": "services/anomaly.py (explainable rules + IsolationForest)",
+     "verified": "backend/tests/test_ai_features.py::test_anomaly_detection_separates_personas"
+    },
+    {
+     "phase": 2,
+     "req": "Alert users and managers",
+     "status": "done",
+     "where": "anomaly.scan(notify_users=True), daily background scan",
+     "verified": "backend/tests/test_ai_features.py::test_alerts_reach_user_and_manager"
+    }
+   ]
+  },
+  {
+   "title": "AI: Personalized Recommendations",
+   "items": [
+    {
+     "phase": 2,
+     "req": "Personalised recommendations from individual behaviour and preferences",
+     "status": "done",
+     "where": "services/recommendations.py",
+     "verified": "backend/tests/test_features.py::test_admin_retrain_and_recommendations"
+    },
+    {
+     "phase": 2,
+     "req": "Suggest time-management strategies and tools (Pomodoro, time blocking, ... and free tools)",
+     "status": "done",
+     "where": "STRATEGIES / TOOLS in recommendations.py; Pomodoro timer in-app",
+     "verified": "backend/tests/test_features.py::test_admin_retrain_and_recommendations"
+    }
+   ]
+  },
+  {
+   "title": "AI: Natural Language Processing",
+   "items": [
+    {
+     "phase": 2,
+     "req": "Analyse and understand task descriptions and user input",
+     "status": "done",
+     "where": "services/nlp.py (spaCy NER + rules + ML category), NLP lab in Insights",
+     "verified": "backend/tests/test_ai_features.py::test_nlp_*"
+    },
+    {
+     "phase": 2,
+     "req": "Voice commands and conversational interface for task management and scheduling",
+     "status": "done",
+     "where": "Web Speech API in App.jsx -> services/assistant.py",
+     "verified": "backend/tests/test_ai_features.py::test_assistant_via_api (text path). Microphone capture is browser-side and was not tested headless"
+    }
+   ]
+  },
+  {
+   "title": "AI: Automated Time Tracking",
+   "items": [
+    {
+     "phase": 2,
+     "req": "Automatically track time spent on applications and tasks",
+     "status": "done",
+     "where": "tracker-agent/agent.py -> POST /time/auto/ingest, task matching",
+     "verified": "backend/tests/test_features.py::test_automatic_tracking_ingest..."
+    },
+    {
+     "phase": 2,
+     "req": "Use machine learning to categorise and tag time entries accurately",
+     "status": "done",
+     "where": "services/categorizer.py (TF-IDF + logistic regression)",
+     "verified": "docs/ML_VALIDATION.md (cross-validated accuracy)"
+    }
+   ]
+  },
+  {
+   "title": "Data: User, Task/Project, Time Tracking, Productivity, Historical",
+   "items": [
+    {
+     "phase": 1,
+     "req": "User data: detailed profiles, work schedules and preferences",
+     "status": "done",
+     "where": "models.User",
+     "verified": "Schema created by every test run"
+    },
+    {
+     "phase": 1,
+     "req": "Task and project data: details, timelines, deadlines, progress",
+     "status": "done",
+     "where": "models.Task, Project, ProjectMember",
+     "verified": "Schema + tests"
+    },
+    {
+     "phase": 1,
+     "req": "Time tracking data: records of time on tasks and projects",
+     "status": "done",
+     "where": "models.TimeEntry",
+     "verified": "Schema + tests"
+    },
+    {
+     "phase": 2,
+     "req": "Productivity data: task completion, productivity levels, time usage metrics",
+     "status": "done",
+     "where": "models.DailyMetric, services/metrics.py",
+     "verified": "backend/tests/test_ai_features.py"
+    },
+    {
+     "phase": 2,
+     "req": "Historical data: records of time management, productivity patterns, scheduling (56-day demo history, calendar events, AI blocks)",
+     "status": "done",
+     "where": "services/seed.py, TimeEntry/DailyMetric/CalendarEvent history",
+     "verified": "backend/tests/test_ai_features.py::seeded fixtures"
+    }
+   ]
+  },
+  {
+   "title": "Technical Stack",
+   "items": [
+    {
+     "phase": 1,
+     "req": "Frontend: HTML, CSS, JavaScript with React",
+     "status": "done",
+     "where": "frontend/ (React 18, Vite, Recharts)",
+     "verified": "npm run build, npm test"
+    },
+    {
+     "phase": 1,
+     "req": "Backend: Python (FastAPI - a modern Python framework used instead of Django/Flask)",
+     "status": "done",
+     "where": "backend/app",
+     "verified": "pytest"
+    },
+    {
+     "phase": 1,
+     "req": "Database: PostgreSQL (relational)",
+     "status": "done",
+     "where": "docker-compose.yml, SQLAlchemy models",
+     "verified": "Tests run on SQLite; PostgreSQL is the Docker default and was not run in the build sandbox"
+    },
+    {
+     "phase": 2,
+     "req": "AI/ML: scikit-learn; NLP: spaCy",
+     "status": "done",
+     "where": "services/*.py",
+     "verified": "pytest + docs/ML_VALIDATION.md"
+    },
+    {
+     "phase": 3,
+     "req": "Cloud services: cloud-agnostic Docker deployment (free-tier friendly) with a deployment guide for AWS/GCP/Azure/Oracle/Render-style hosts",
+     "status": "ready",
+     "where": "docs/DEPLOYMENT.md, Dockerfiles, compose",
+     "verified": "Not deployed to a provider - needs your account"
+    }
+   ]
+  },
+  {
+   "title": "Implementation: Requirement Gathering and Design",
+   "items": [
+    {
+     "phase": 1,
+     "req": "Define functional and non-functional requirements; identify key features and user stories",
+     "status": "done",
+     "where": "docs/REQUIREMENTS_TRACEABILITY.md, docs/USER_STORIES.md",
+     "verified": "Document review"
+    },
+    {
+     "phase": 1,
+     "req": "System architecture, data flow, database schema and API endpoints",
+     "status": "done",
+     "where": "docs/ARCHITECTURE.md (+ OpenAPI at /docs)",
+     "verified": "Document review"
+    },
+    {
+     "phase": 1,
+     "req": "Wireframes and mockups for the user interface",
+     "status": "done",
+     "where": "docs/WIREFRAMES.md",
+     "verified": "Document review"
+    }
+   ]
+  },
+  {
+   "title": "Implementation: Development and Testing",
+   "items": [
+    {
+     "phase": 1,
+     "req": "Set up development environment; implement backend and frontend; develop and integrate AI/ML models",
+     "status": "done",
+     "where": "README.md, backend/, frontend/",
+     "verified": "All tests pass"
+    },
+    {
+     "phase": 3,
+     "req": "Unit, integration and end-to-end testing",
+     "status": "done",
+     "where": "backend/tests (pytest, incl. API end-to-end flow), frontend/src/smoke.test.jsx",
+     "verified": "See README test commands and docs/TESTING.md"
+    },
+    {
+     "phase": 3,
+     "req": "Validate AI/ML models and refine based on feedback",
+     "status": "done",
+     "where": "backend/scripts/validate_models.py, retrain loop (corrections -> POST /admin/retrain-models)",
+     "verified": "docs/ML_VALIDATION.md"
+    }
+   ]
+  },
+  {
+   "title": "Implementation: Deployment, Maintenance and Iteration",
+   "items": [
+    {
+     "phase": 3,
+     "req": "Deploy to a cloud provider",
+     "status": "ready",
+     "where": "docker-compose.yml, docs/DEPLOYMENT.md",
+     "verified": "Compose not executed in the build sandbox (no Docker); needs your host"
+    },
+    {
+     "phase": 3,
+     "req": "Monitoring and logging (health check, Prometheus metrics, structured JSON logs, audit log)",
+     "status": "done",
+     "where": "/api/health, /api/metrics, main.py",
+     "verified": "backend/tests/test_api_core.py::test_health_and_security_headers"
+    },
+    {
+     "phase": 3,
+     "req": "Update the system from feedback; continuously improve AI/ML models with new data",
+     "status": "done",
+     "where": "categorizer.retrain, entry corrections, admin retrain, GitHub Actions CI",
+     "verified": "test_features.py::test_admin_retrain_and_recommendations"
+    }
+   ]
+  }
+ ]
+}
