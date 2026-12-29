@@ -10,7 +10,7 @@ function Week({ events, weekStart }) {
   const today = new Date().toDateString()
   const nowH = new Date().getHours() + new Date().getMinutes() / 60
   return (
-    <div className="week scroll" style={{ minWidth: 720 }}>
+    <div className="scroll"><div className="week" style={{ minWidth: 720 }}>
       <div className="dayh" style={{ borderLeft: 0 }} />
       {days.map((d) => <div key={d} className={`dayh ${d.toDateString() === today ? 'today' : ''}`}>{d.toLocaleDateString([], { weekday: 'short', day: 'numeric' })}</div>)}
       <div className="gutter" style={{ height: (H1 - H0) * PX }}>{Array.from({ length: H1 - H0 }, (_, i) => <span key={i} style={{ top: i * PX }}>{String(H0 + i).padStart(2, '0')}</span>)}</div>
@@ -28,7 +28,7 @@ function Week({ events, weekStart }) {
           </div>
         )
       })}
-    </div>
+    </div></div>
   )
 }
 
@@ -75,7 +75,7 @@ export default function Planner() {
         <Week events={events.data || []} weekStart={weekStart} />
         <div className="legend"><span><i style={{ background: 'var(--ink)' }} />Meeting</span><span><i style={{ background: 'var(--sodium)' }} />AI focus block</span><span><i style={{ background: 'var(--blue)' }} />Imported (ICS / Google)</span></div>
       </Panel>
-      <div className="grid2" style={{ marginTop: 18, gridTemplateColumns: '1fr 1fr' }}>
+      <div className="grid2" style={{ marginTop: 18 }}>
         <Panel title="Smart meeting scheduler">
           <div className="stack">
             <Field label="Title"><input value={m.title} onChange={(e) => setM({ ...m, title: e.target.value })} /></Field>

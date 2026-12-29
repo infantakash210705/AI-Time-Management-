@@ -50,3 +50,12 @@ The project is cloud-agnostic: any machine that runs Docker works (AWS EC2/Light
 3. *Two-way sync*: Credentials -> OAuth client ID (Web application) -> authorised redirect URI `http://localhost:8080/api/integrations/google/callback` (use your https URL in production) -> put `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `.env`. While the OAuth consent screen is in "Testing", add yourself as a test user.
 4. Restart the backend, open Settings > Calendar integrations > Connect Google.
 The default, key-free route (ICS subscription URL) works with Google, Outlook and Apple without any of this.
+
+## Cloud deployment on Render (single public URL)
+1. Push this folder to GitHub (never commit `.env`).
+2. In Render: New > Blueprint > choose the repository (`render.yaml`). Check current free-plan limits first.
+3. After the first deploy, set `PUBLIC_BACKEND_URL` and `FRONTEND_URL` to the public URL and redeploy.
+4. Google: add `<public URL>/api/integrations/google/callback` as a redirect URI.
+5. E-mail: set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASSWORD` (app password), `SMTP_FROM`.
+   Some free hosts block outgoing SMTP ports; if the test e-mail fails there, check the host's policy.
+6. Open `<URL>/api/health`, then run the pending tests in VALIDATION_REPORT.md.

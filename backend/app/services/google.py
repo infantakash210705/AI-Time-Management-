@@ -7,6 +7,7 @@ NOTE: this module has not been exercised against live Google servers in the buil
 """
 from __future__ import annotations
 
+import logging
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
@@ -18,6 +19,7 @@ from ..config import settings
 from ..models import CalendarEvent, User, utcnow
 from ..security import create_token, decrypt, encrypt
 
+log = logging.getLogger("timeai.google")
 AUTH = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN = "https://oauth2.googleapis.com/token"
 API = "https://www.googleapis.com/calendar/v3"
@@ -105,7 +107,12 @@ def _parse_g(item: dict):
 def _upsert(db: Session, user: User, items: list[dict]) -> int:
     n = 0
     for it in items:
-        if it.get("extendedProperties", {}).get("private", {}).get("timeai") == "1" or it.get("status") == "cancelled":
+        if it.get("status") == "cancelled":  # deleted in Google: remove our imported copy
+            gone = db.scalar(select(CalendarEvent).where(CalendarEvent.owner_id == user.id, CalendarEvent.source == "google", CalendarEvent.external_id == "google:" + it["id"]))
+            if gone:
+                db.delete(gone)
+            continue
+        if it.get("extendedProperties", {}).get("private", {}).get("timeai") == "1":
             continue
         a, b = _parse_g(it)
         if not a:
@@ -125,7 +132,7 @@ def _upsert(db: Session, user: User, items: list[dict]) -> int:
 def pull(db: Session, user: User, days: int = 30) -> dict:
     tok = _access_token(user)
     now = utcnow()
-    r = httpx.get(f"{API}/calendars/primary/events", params={"timeMin": _rfc(now), "timeMax": _rfc(now + timedelta(days=days)), "singleEvents": "true", "orderBy": "startTime", "maxResults": 250},
+    r = httpx.get(f"{API}/calendars/primary/events", params={"timeMin": _rfc(now - timedelta(days=1)), "timeMax": _rfc(now + timedelta(days=days)), "singleEvents": "true", "orderBy": "startTime", "maxResults": 250, "showDeleted": "true"},
                   headers={"Authorization": f"Bearer {tok}"}, timeout=20)
     if r.status_code != 200:
         raise GoogleError(f"Google returned {r.status_code}: {r.text[:200]}")
@@ -141,3 +148,19 @@ def import_public(db: Session, user: User, calendar_id: str, days: int = 30) -> 
     if r.status_code != 200:
         raise GoogleError(f"Google returned {r.status_code}: {r.text[:200]} (the calendar must be public)")
     return {"imported": _upsert(db, user, r.json().get("items", []))}
+
+
+def sync_all(db: Session) -> int:
+    """Background two-way sync for every connected user. One failing account never stops the others."""
+    if not (settings.google_client_id and settings.google_client_secret):
+        return 0
+    done = 0
+    for user in db.scalars(select(User).where(User.is_active.is_(True), User.google_refresh_token.is_not(None))).all():
+        try:
+            push(db, user)
+            pull(db, user)
+            done += 1
+        except (GoogleError, httpx.HTTPError) as exc:
+            db.rollback()
+            log.warning("google sync failed for user %s: %s", user.id, exc)
+    return done

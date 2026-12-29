@@ -48,7 +48,7 @@ export default function Settings() {
             <div className="row"><Field label="Time zone"><input value={f.timezone} onChange={set('timezone')} list="tzs" /></Field><Btn type="button" kind="ghost" onClick={() => setF({ ...f, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })}>Use this device's zone</Btn></div>
             <datalist id="tzs">{(Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : []).map((z) => <option key={z} value={z} />)}</datalist>
             <label className="row tight"><input type="checkbox" checked={f.email_notifications} onChange={set('email_notifications')} /> E-mail me reminders and alerts {integ.data && !integ.data.email_configured && <span className="small muted">(server SMTP not configured yet)</span>}</label>
-            <div className="row"><Btn kind="primary">Save settings</Btn>{saved && <Pill kind="ok">Saved</Pill>}</div>
+            <div className="row"><Btn type="button" kind="ghost" onClick={() => tell(async () => { const r = await api.post('/notifications/test-email'); return `Test e-mail sent to ${r.sent_to}.` })}>Send test e-mail</Btn><Btn kind="primary">Save settings</Btn>{saved && <Pill kind="ok">Saved</Pill>}</div>
           </form>
         </Panel>
         <div className="stack">

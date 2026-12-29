@@ -4,11 +4,12 @@ import logging
 import time
 from contextlib import asynccontextmanager, contextmanager
 from datetime import date
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.concurrency import run_in_threadpool
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from sqlalchemy import select, text
@@ -27,7 +28,7 @@ LAT = Histogram("timeai_http_request_seconds", "Request latency", ["route"])
 
 def background_tick() -> None:
     """Reminders every tick; anomaly scans (with user + manager alerts) once per day."""
-    from .services import anomaly, reminders
+    from .services import anomaly, google, reminders
     with SessionLocal() as db:
         n = reminders.generate_reminders(db)
         today = date.today()
@@ -37,6 +38,11 @@ def background_tick() -> None:
             background_tick.last_scan = today
         if n:
             log.info("reminders created: %s", n)
+        every = settings.google_sync_seconds
+        last_sync = getattr(background_tick, "last_sync", None)
+        if every and (last_sync is None or time.monotonic() - last_sync >= every):
+            background_tick.last_sync = time.monotonic()
+            google.sync_all(db)
 
 
 async def loop():
@@ -127,3 +133,14 @@ def health():
 @app.get("/api/metrics", tags=["ops"], include_in_schema=False)
 def metrics():
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
+if settings.static_dir:  # single-container deploy: the API also serves the built web app
+    root = Path(settings.static_dir).resolve()
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path == "api" or path.startswith("api/"):
+            return JSONResponse({"detail": "Not Found"}, status_code=404)
+        f = (root / path).resolve()
+        return FileResponse(f if f.is_file() and f.is_relative_to(root) else root / "index.html")

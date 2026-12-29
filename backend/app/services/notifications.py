@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 from sqlalchemy import select
@@ -22,11 +23,21 @@ def send_email(to: str, subject: str, body: str) -> bool:
         msg = EmailMessage()
         msg["From"], msg["To"], msg["Subject"] = settings.smtp_from, to, f"[TimeAI] {subject}"
         msg.set_content(body)
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=8) as s:
-            if settings.smtp_user:
-                s.starttls()
-                s.login(settings.smtp_user, settings.smtp_password)
-            s.send_message(msg)
+        ssl_port = settings.smtp_port == 465
+        ctx = ssl.create_default_context()
+        if ssl_port:
+            with smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port, timeout=15, context=ctx) as s:
+                if settings.smtp_user:
+                    s.login(settings.smtp_user, settings.smtp_password)
+                s.send_message(msg)
+        else:
+            with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as s:
+                if settings.smtp_user:
+                    s.ehlo()
+                    s.starttls(context=ctx)
+                    s.ehlo()
+                    s.login(settings.smtp_user, settings.smtp_password)
+                s.send_message(msg)
         return True
     except Exception as exc:  # never break the request because mail failed
         log.warning("email failed: %s", exc)
@@ -46,5 +57,10 @@ def notify(db: Session, user_id: int, kind: str, title: str, body: str = "", lin
     if email:
         u = db.get(User, user_id)
         if u and u.email_notifications:
-            send_email(u.email, title, body or title)
+            # Avoid bounce spam from synthetic seeded @timeai.dev accounts on external SMTP servers (still delivered to local Mailpit).
+            is_local_sink = settings.smtp_host in ("", "mailpit", "localhost", "127.0.0.1")
+            if u.email.lower().endswith("@timeai.dev") and not is_local_sink:
+                log.info("skipping external email to synthetic demo account: %s", u.email)
+            else:
+                send_email(u.email, title, body or title)
     return n

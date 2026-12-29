@@ -149,4 +149,11 @@ td { padding: 8px; border-bottom: 1px solid var(--fog); vertical-align: middle; 
   .main { padding: 16px 14px 50px; } .grid2, .grid3, .grid4, .board { grid-template-columns: 1fr; } .auth { grid-template-columns: 1fr; } .auth .story { padding: 28px; } .auth .story .big { font-size: 3rem; }
   .pop { position: fixed; left: 10px; right: 10px; top: 70px; width: auto; }
 }
+@media (max-width: 860px) {
+  .main, .stack > *, .grid2 > *, .grid3 > * { min-width: 0; }
+  .stack, .grid2, .grid3, .grid4 { grid-template-columns: minmax(0, 1fr); }
+  .ribbon { overflow-x: auto; }
+  .panel { overflow-x: auto; }
+  .panel > header { flex-wrap: wrap; }
+}
 @media (prefers-reduced-motion: reduce) { .clock i { animation: none; } }

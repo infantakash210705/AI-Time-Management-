@@ -1,6 +1,6 @@
 # AI / ML validation report
 
-Generated 2026-11-13 11:56 UTC by `backend/scripts/validate_models.py` on the seeded demo data (4 personas, 56 days).
+Generated 2026-12-29 04:14 UTC by `backend/scripts/validate_models.py` on the seeded demo data (4 personas, 56 days).
 The demo data is synthetic but follows realistic patterns; these numbers prove the pipeline works end to end, not real-world accuracy.
 
 ## 1. Activity categoriser (TF-IDF + logistic regression)
@@ -16,16 +16,16 @@ The demo data is synthetic but follows realistic patterns; these numbers prove t
 
 | Persona | Samples | R2 model (hold-out) | R2 prior only | Detected best window | True generating peak |
 |---|---|---|---|---|---|
-| Arjun | 322 | 0.60 | 0.42 | 09:00-13:00 | 09:00-12:00 (late-morning peak in seed) |
-| Priya | 395 | 0.72 | 0.64 | 09:00-13:00 | 09:00-12:00 (late-morning peak in seed) |
-| Karthik | 237 | 0.87 | -0.20 | 09:00-13:00 | 09:00-12:00 (late-morning peak in seed) |
+| Arjun | 322 | 0.59 | 0.42 | 09:00-13:00 | 09:00-12:00 (late-morning peak in seed) |
+| Priya | 433 | 0.73 | 0.65 | 09:00-13:00 | 09:00-12:00 (late-morning peak in seed) |
+| Karthik | 261 | 0.84 | -0.16 | 09:00-13:00 | 09:00-12:00 (late-morning peak in seed) |
 
 ## 3. Anomaly detection on personas with known ground truth
 
 | Persona | Ground truth | Status | Burnout risk | Procrastination risk | Correct |
 |---|---|---|---|---|---|
 | Arjun Rao | healthy | healthy | 2 | 2 | yes |
-| Priya Nair | burnout | at_risk | 65 | 0 | yes |
+| Priya Nair | burnout | at_risk | 85 | 0 | yes |
 | Karthik Iyer | procrastination | at_risk | 0 | 100 | yes |
 | Divya Menon | healthy (little data) | healthy | 0 | 0 | yes |
 
@@ -37,8 +37,8 @@ Same tasks, same meetings, same working hours. Productivity = model-predicted fo
 
 | Persona | AI productivity | Naive productivity | Gain | Conflicts | Deadline violations | Runtime |
 |---|---|---|---|---|---|---|
-| Arjun Rao | 0.63 | 0.52 | +21% | 0 | 0 | 0.06 s |
-| Priya Nair | 0.56 | 0.53 | +6% | 0 | 0 | 0.03 s |
-| Karthik Iyer | 0.64 | 0.60 | +8% | 0 | 0 | 0.06 s |
+| Arjun Rao | 0.64 | 0.53 | +20% | 0 | 0 | 0.04 s |
+| Priya Nair | 0.56 | 0.55 | +2% | 0 | 0 | 0.02 s |
+| Karthik Iyer | 0.68 | 0.53 | +28% | 0 | 0 | 0.03 s |
 
 Gain is small or negative for people who are already overloaded (Priya): there is simply no spare peak time, and light tasks are deliberately placed in low-energy hours. Impossible deadlines are reported as at-risk instead of being overbooked (see `test_scheduler_flags_impossible_deadlines_instead_of_overbooking`).

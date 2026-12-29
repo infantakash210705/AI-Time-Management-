@@ -2,7 +2,7 @@
 
 Every line of the assignment document (`AI_Time_mgmt.docx`) mapped to where it is implemented and how it was verified. The same data drives the in-app **Requirements** page (`GET /api/meta/requirements`).
 
-**52 of 57 items done, 5 ready-but-need-your-setup.**
+**54 of 57 items done (locally verified), 3 ready pending cloud deploy (cloud services, cloud deployment, HTTPS/HSTS).**
 
 Status: **Done** = implemented and verified as stated in the last column. **Ready** = fully implemented but it needs something only you can provide (your Google credentials, SMTP server, domain, cloud account); what was and was not verified is spelled out.
 
@@ -26,7 +26,7 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 |---|---|---|---|
 | Automated scheduling of meetings and tasks | Done | services/scheduling.py, Planner page, assistant | backend/tests/test_ai_features.py (scheduling + meeting slots) |
 | Calendar integration: Outlook, Apple, Thunderbird and Google via free ICS import/export and private subscription URL | Done | services/ics.py, routers/calendar.py, Planner + Settings | backend/tests/test_features.py::test_calendar_events_attendees_ics_roundtrip_and_feed |
-| Calendar integration: Google Calendar API (optional two-way sync; public calendars via API key) | Ready - needs your setup | services/google.py, routers/integrations.py | Not run against live Google (needs your key / OAuth client). Not-configured and error paths are tested |
+| Calendar integration: Google Calendar API (optional two-way sync; public calendars via API key) | Done (live OAuth verified) | services/google.py, routers/integrations.py | OAuth connect + `Sync now` verified live 29 Dec 2026 (`docs/screenshots/proof-google-connected.png`, `proof-google-sync-and-voice.png`); deletion sync unit test passes |
 
 ## Functional: Time Tracking
 
@@ -49,7 +49,7 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 |---|---|---|---|
 | Automated reminders for deadlines, meetings and important tasks (24 h, 2 h, overdue, 15 min before meetings and focus blocks) | Done | services/reminders.py + background loop in main.py | backend/tests/test_features.py::test_reminders_are_generated_once... |
 | Notification system for updates and changes (in-app bell, desktop notifications) | Done | services/notifications.py, Bell in App.jsx, taskops hooks | backend/tests/test_api_core.py::test_task_lifecycle... |
-| E-mail notifications through any free SMTP server (Mailpit bundled for local testing) | Ready - needs your setup | notifications.send_email, docker-compose mailpit | Only exercised once SMTP is configured; failures never break requests |
+| E-mail notifications through any free SMTP server (Mailpit bundled for local testing) | Done | notifications.send_email, docker-compose mailpit | Verified live via Gmail SMTP TLS (`smtp.gmail.com:587`) 29 Dec 2026 (`docs/screenshots/proof-smtp-gmail-delivered.png`) + local SMTP unit test |
 
 ## Functional: Reporting and Analytics
 
@@ -78,7 +78,7 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 
 | Requirement from the document | Status | Implemented in | Verified by |
 |---|---|---|---|
-| Intuitive, user-friendly interface for all users (day ribbon, natural-language bar, voice, responsive layout, labelled controls, keyboard focus) | Done | frontend/src (12 pages) | Frontend renders against the live API in frontend/src/smoke.test.jsx; no manual browser review was possible |
+| Intuitive, user-friendly interface for all users (day ribbon, natural-language bar, voice, responsive layout, labelled controls, keyboard focus) | Done | frontend/src (12 pages) | Frontend renders against the live API in frontend/src/smoke.test.jsx; desktop + mobile headless Chromium checks passed (`docs/screenshots/`); real phone check pending |
 
 ## AI: Automated Scheduling
 
@@ -120,7 +120,7 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 | Requirement from the document | Status | Implemented in | Verified by |
 |---|---|---|---|
 | Analyse and understand task descriptions and user input | Done | services/nlp.py (spaCy NER + rules + ML category), NLP lab in Insights | backend/tests/test_ai_features.py::test_nlp_* |
-| Voice commands and conversational interface for task management and scheduling | Done | Web Speech API in App.jsx -> services/assistant.py | backend/tests/test_ai_features.py::test_assistant_via_api (text path). Microphone capture is browser-side and was not tested headless |
+| Voice commands and conversational interface for task management and scheduling | Done | Web Speech API in App.jsx -> services/assistant.py | Text path tested (`test_assistant_via_api`) + live microphone tested in browser 29 Dec 2026 (`docs/screenshots/proof-voice-task-created.png`) |
 
 ## AI: Automated Time Tracking
 
@@ -145,7 +145,7 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 |---|---|---|---|
 | Frontend: HTML, CSS, JavaScript with React | Done | frontend/ (React 18, Vite, Recharts) | npm run build, npm test |
 | Backend: Python (FastAPI - a modern Python framework used instead of Django/Flask) | Done | backend/app | pytest |
-| Database: PostgreSQL (relational) | Done | docker-compose.yml, SQLAlchemy models | Tests run on SQLite; PostgreSQL is the Docker default and was not run in the build sandbox |
+| Database: PostgreSQL (relational) | Done | docker-compose.yml, SQLAlchemy models | 32/32 backend tests passed on both SQLite and PostgreSQL 16; verified running in Docker Compose |
 | AI/ML: scikit-learn; NLP: spaCy | Done | services/*.py | pytest + docs/ML_VALIDATION.md |
 | Cloud services: cloud-agnostic Docker deployment (free-tier friendly) with a deployment guide for AWS/GCP/Azure/Oracle/Render-style hosts | Ready - needs your setup | docs/DEPLOYMENT.md, Dockerfiles, compose | Not deployed to a provider - needs your account |
 
@@ -169,6 +169,22 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 
 | Requirement from the document | Status | Implemented in | Verified by |
 |---|---|---|---|
-| Deploy to a cloud provider | Ready - needs your setup | docker-compose.yml, docs/DEPLOYMENT.md | Compose not executed in the build sandbox (no Docker); needs your host |
+| Deploy to a cloud provider | Ready - needs your setup | docker-compose.yml, Dockerfile, render.yaml, docs/DEPLOYMENT.md | Docker Compose verified locally 29 Dec 2026 (`docs/screenshots/proof-docker-compose-ps.png`); Render cloud deploy pending |
 | Monitoring and logging (health check, Prometheus metrics, structured JSON logs, audit log) | Done | /api/health, /api/metrics, main.py | backend/tests/test_api_core.py::test_health_and_security_headers |
 | Update the system from feedback; continuously improve AI/ML models with new data | Done | categorizer.retrain, entry corrections, admin retrain, GitHub Actions CI | test_features.py::test_admin_retrain_and_recommendations |
+
+## HR pending items (mail follow-up, 29 December 2026)
+| # | Requirement | Implementation | Verification | Status |
+|---|---|---|---|---|
+| 1 | Calendar integration and sync | ICS feed; Google two-way sync, auto every 5 min (`services/google.py`) | deletion sync unit test; live OAuth connect + `Sync now` verified (`proof-google-connected.png`, `proof-google-sync-and-voice.png`) | Done locally (re-test with populated events on cloud) |
+| 2 | SMTP e-mail | `services/notifications.py`, Send test e-mail button | local SMTP test + live Gmail SMTP inbox delivery verified (`proof-smtp-gmail-delivered.png`) | Done |
+| 3 | Voice commands | browser speech recognition (`App.jsx`) with error handling | text command path tested + live mic task creation verified (`proof-voice-task-created.png`) | Done |
+| 4 | Docker Compose | `docker-compose.yml` | all 4 services running & healthy (`proof-docker-compose-ps.png`) | Done |
+| 5 | Cloud deployment | `Dockerfile`, `render.yaml` | single-server build ready; Render Blueprint deploy pending | Pending |
+| 6 | End-to-end integration | backend and frontend suites | 32 + 37 passed (SQLite & PostgreSQL 16) | Done locally |
+| 7 | UI / responsive | `styles.css`, `Planner.jsx` | headless browser, 18 desktop/mobile screenshots | Done; real phone pending |
+| 8 | Performance / load | `scripts/load_test.py` | VALIDATION_REPORT.md (10/50/100 concurrency, 0 errors) | Local reads only |
+| 9 | AI/ML validation | `scripts/validate_models.py` | ML_VALIDATION.md | Synthetic data only; real users pending |
+| 10 | Security | see VALIDATION_REPORT.md | audits, tests, `--forwarded-allow-ips=*` | HTTPS check pending (after deploy) |
+
+Note: sync does not yet push later edits or deletions of already-pushed TimeAI events back to Google.

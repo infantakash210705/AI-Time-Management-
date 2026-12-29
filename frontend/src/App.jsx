@@ -80,21 +80,41 @@ function Omnibar() {
   const [reply, setReply] = useState(null)
   const [busy, setBusy] = useState(false)
   const [listening, setListening] = useState(false)
+  const recRef = useRef(null)
   const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null
+  useEffect(() => () => { try { recRef.current?.abort() } catch { /* ignore */ } }, [])
   const send = async (t = text) => {
     if (!t.trim()) return
     setBusy(true)
     try { const r = await api.post('/ai/assistant', { text: t }); setReply(r.reply); setText(''); changed() } catch (e) { setReply(e.message) } finally { setBusy(false) }
   }
   const listen = () => {
+    if (listening && recRef.current) { recRef.current.stop(); return }
     if (!SR) return setReply('Voice input needs a browser with the Web Speech API (Chrome, Edge, Safari). You can still type commands.')
     const rec = new SR()
+    recRef.current = rec
     rec.lang = navigator.language || 'en-US'
     rec.onresult = (e) => { const t = e.results[0][0].transcript; setText(t); send(t) }
-    rec.onend = () => setListening(false)
-    rec.onerror = () => setListening(false)
-    setListening(true)
-    rec.start()
+    rec.onend = () => { setListening(false); recRef.current = null }
+    rec.onerror = (e) => {
+      setListening(false); recRef.current = null
+      const messages = {
+        'not-allowed': 'Microphone access was denied. Allow microphone permission in your browser settings and try again.',
+        'service-not-allowed': 'Speech recognition is blocked by the browser. Try Chrome or Edge over HTTPS/localhost.',
+        'audio-capture': 'No microphone was detected. Check that a mic is connected and enabled.',
+        'no-speech': 'No speech was detected. Please try again and speak clearly.',
+        'network': 'Speech recognition could not reach the browser service. Check your internet connection.',
+      }
+      setReply(messages[e.error] || `Voice input error: ${e.error || 'unknown error'}. You can still type commands.`)
+    }
+    try {
+      setReply(null)
+      setListening(true)
+      rec.start()
+    } catch (e) {
+      setListening(false); recRef.current = null
+      setReply(`Could not start microphone: ${e.message}`)
+    }
   }
   return (
     <>

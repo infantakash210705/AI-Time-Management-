@@ -63,9 +63,9 @@
     {
      "phase": 1,
      "req": "Calendar integration: Google Calendar API (optional two-way sync; public calendars via API key)",
-     "status": "ready",
+     "status": "done",
      "where": "services/google.py, routers/integrations.py",
-     "verified": "Not run against live Google (needs your key / OAuth client). Not-configured and error paths are tested"
+     "verified": "OAuth connect + Sync now verified live 29 Dec 2026 (docs/screenshots/proof-google-connected.png, proof-google-sync-and-voice.png); deletion sync unit test passes"
     }
    ]
   },
@@ -134,9 +134,9 @@
     {
      "phase": 1,
      "req": "E-mail notifications through any free SMTP server (Mailpit bundled for local testing)",
-     "status": "ready",
+     "status": "done",
      "where": "notifications.send_email, docker-compose mailpit",
-     "verified": "Only exercised once SMTP is configured; failures never break requests"
+     "verified": "Verified live via Gmail SMTP TLS (smtp.gmail.com:587) 29 Dec 2026 (docs/screenshots/proof-smtp-gmail-delivered.png) + local SMTP unit test"
     }
    ]
   },
@@ -495,8 +495,8 @@
      "phase": 3,
      "req": "Deploy to a cloud provider",
      "status": "ready",
-     "where": "docker-compose.yml, docs/DEPLOYMENT.md",
-     "verified": "Compose not executed in the build sandbox (no Docker); needs your host"
+     "where": "docker-compose.yml, Dockerfile, render.yaml, docs/DEPLOYMENT.md",
+     "verified": "Docker Compose verified locally 29 Dec 2026 (docs/screenshots/proof-docker-compose-ps.png); Render cloud deploy pending"
     },
     {
      "phase": 3,

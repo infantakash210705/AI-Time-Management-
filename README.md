@@ -1,64 +1,118 @@
-# TimeAI - Time Management System using AI
+# TimeAI — AI-Powered Time Management System
 
-A complete, **100% free / open-source** time-management platform built to the assignment brief (`AI_Time_mgmt.docx`): task and project management, AI scheduling, productivity prediction, burnout and procrastination detection, natural-language and voice commands, automatic time tracking, calendar integration, reminders, reports and manager dashboards.
+Full-stack task, calendar, and productivity management system with AI scheduling, productivity prediction, burnout/procrastination anomaly detection, NLP/voice commands, automatic time tracking, email reminders, and Google Calendar / ICS synchronization.
 
-* Stack: **React + Vite** (frontend) - **FastAPI** (Python backend) - **PostgreSQL** - **scikit-learn** and **spaCy** (AI/NLP) - Docker Compose. No paid service is required anywhere.
-* Requirement coverage: [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) (also shown inside the app on the **Requirements** page): **52 of 57 items fully done, 5 ready but need something only you can supply** (Google credentials, SMTP server, domain, cloud account, a Docker run) - each one is spelled out, nothing is hidden.
-* Progress / balance across the three phases: [docs/PROGRESS_REPORT.md](docs/PROGRESS_REPORT.md) and the in-app **Project balance** page.
+## Key Features
 
-## Quick start (Docker)
-```bash
-cp .env.example .env            # edit SECRET_KEY / POSTGRES_PASSWORD; optionally DEMO_TIMEZONE=Asia/Kolkata etc.
-docker compose up --build       # http://localhost:8080
-```
-Sign in with a demo account (password **Demo@1234**): `admin@timeai.dev`, `maya@timeai.dev` (manager), `arjun@timeai.dev` (healthy), `priya@timeai.dev` (burnout pattern), `karthik@timeai.dev` (procrastination pattern), `divya@timeai.dev` (new joiner). The login page lists them. Each has 8 weeks of realistic history so every AI feature has data on first launch. Set `SEED_DEMO=0` for a clean install - the first account you register becomes the administrator.
+- **User & Team Management:** JWT authentication, bcrypt password hashing, RBAC (`employee`, `manager`, `admin`), login rate limiting, audit log, GDPR-style JSON data export & account deletion.
+- **Tasks & Projects:** Create, assign, track progress, deadlines, priorities, overdue alerts, and per-project budgets.
+- **AI Scheduling & Meeting Finder:** Conflict-free, deadline-aware, focus-energy-optimized auto-scheduler (`/api/schedule/auto`), dynamic rebalancing (`/api/schedule/rebalance`), smart meeting slot finder, and daily load cap.
+- **AI / ML Engine (`scikit-learn` + `spaCy`):**
+  - Activity categoriser (keyword layer + TF-IDF + Logistic Regression with user-correction retraining loop)
+  - Productivity predictor (Gradient Boosting + circadian prior, 7×24 heat-map & 7-day forecast)
+  - Anomaly detection (explainable rules + IsolationForest for burnout/procrastination alerts)
+  - Natural language task parser & conversational assistant + browser Web Speech API voice commands
+  - Personalized recommendations & historical estimate-accuracy correction
+- **Calendar Integration:** Free ICS export/import & secret subscription feed URL (Google, Outlook, Apple, Thunderbird) plus optional two-way Google Calendar OAuth2 sync (auto-sync every 5 min).
+- **Time Tracking:** Live Pomodoro/work timer, manual entries, and optional foreground-window auto-tracking agent ([tracker-agent/agent.py](tracker-agent/agent.py)).
+- **Notifications & Reminders:** Automated deadline/meeting/focus-block reminders, in-app notification bell, browser desktop alerts, and real SMTP email delivery (Gmail / any SMTP; local Mailpit bundled for dev).
+- **Reports & Dashboards:** User day-ribbon dashboard, manager team view, project balance view, CSV (injection-guarded) and PDF exports, Prometheus `/api/metrics`, and `/api/health`.
 
-Without Docker see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) section 2 (Python venv + `npm run dev`; SQLite is used automatically if you do not set `DATABASE_URL`).
+## Tech Stack
 
-## Your Google Calendar API key
-Google is optional - the default integration (a private subscription URL + .ics import/export) works with Google, Outlook and Apple Calendar and costs nothing. To use Google directly put your key in `.env`:
-* `GOOGLE_API_KEY` - lets the app **read public** Google calendars (Settings > Calendar integrations > Import).
-* `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` (free OAuth client) - **two-way sync**: AI-planned blocks and meetings are pushed to your calendar and your events are pulled in. Google does not allow writing with a bare API key, hence OAuth. Steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) section 6.
-The Google code could not be run against Google's servers in the build environment (it needs your credentials); its not-configured and error paths are tested.
-
-## What is inside
-| Area | Highlights |
+| Layer | Technology |
 |---|---|
-| Tasks and projects | board, natural-language quick add, assignment rules by role, progress, overdue flags, projects with budget and deadline |
-| AI scheduling | auto-plan day/week into focus blocks in your best hours, around meetings/lunch/deadlines, conflict-free, flags impossible deadlines, dynamic rebalance, smart meeting finder across attendees |
-| Time allocation | learns how long tasks really take, corrects estimates, shares capacity by urgency, deadline-feasibility check |
-| Productivity prediction | gradient-boosting model + circadian prior, 7x24 heat-map, peak/low windows, 7-day forecast |
-| Anomaly detection | burnout and procrastination risk (rules + IsolationForest), alerts to users and managers |
-| Recommendations | named strategies (Pomodoro, time blocking, Eisenhower ...) and free tools, weekly review |
-| NLP and voice | spaCy + rules + ML understand sentences; browser speech recognition feeds the same assistant ("plan my week", "start timer on ...") |
-| Time tracking | timer, manual, Pomodoro, **automatic tracker agent** with ML categorisation and task matching, correction feedback loop |
-| Calendar and reminders | ICS feed/import/export, optional Google, reminders at 24 h / 2 h / overdue / 15 min, bell + desktop + e-mail (SMTP) |
-| Reports and dashboards | time usage, trends, task completion, CSV/PDF export, personal and manager dashboards, project balance |
-| Security and ops | bcrypt, JWT, RBAC, rate limit, headers, audit log, encrypted tokens, data export/erasure, health, Prometheus metrics, CI |
+| Frontend | React 18, Vite 5, Recharts, React Router |
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Gunicorn + Uvicorn |
+| Database | PostgreSQL 16 (Docker / Cloud), SQLite supported for quick local tests |
+| AI / ML / NLP | scikit-learn, NumPy, joblib, spaCy (`en_core_web_sm` with rule fallback) |
+| Ops & CI | Docker, Docker Compose, Nginx, Mailpit, Render Blueprint (`render.yaml`), GitHub Actions |
 
-Extras beyond the brief: the live **day ribbon**, wellbeing gauges, **Project balance** (schedule performance + workload evenness), **Requirements** page, weekly AI review, language-understanding lab, demo personas with measurable ground truth, model-validation script.
+## Quick Start (Docker Compose)
 
-## Layout
-```
-backend/        FastAPI app (app/routers, app/services = business logic + AI), tests/, scripts/validate_models.py
-frontend/       React SPA (src/pages, src/components), Vitest tests
-tracker-agent/  cross-platform automatic time tracker (stdlib only)
-docs/           ARCHITECTURE, API_ENDPOINTS, USER_STORIES, WIREFRAMES, DEPLOYMENT, TESTING, ML_VALIDATION,
-                REQUIREMENTS_TRACEABILITY, PROGRESS_REPORT
-docker-compose.yml  .env.example  .github/workflows/ci.yml
-```
-
-## Run the tests
 ```bash
-cd backend && pip install -r requirements-dev.txt && python -m pytest -q          # 29 tests
-cd backend && python scripts/validate_models.py                                    # rewrites docs/ML_VALIDATION.md
-cd frontend && npm install && npm test                                             # 5 unit tests (+32 UI tests if the API is running with demo data)
+cp .env.example .env      # set SECRET_KEY, POSTGRES_PASSWORD, optional SMTP & Google keys
+docker compose up --build
 ```
-Details and the results recorded while building: [docs/TESTING.md](docs/TESTING.md).
 
-## Honest limits
-* Docker Compose itself was not executed in the build sandbox (no Docker); the same pieces were run directly: PostgreSQL 16 + 2 gunicorn workers + the full test suites.
-* No browser was available, so screens were verified by rendering every page against the live API in automated tests, not by eye or screenshot. Expect to polish spacing/wording when you first look at it.
-* Voice capture, Google sync, SMTP delivery and the OS window capture of the tracker agent need your machine/credentials and are not covered by automated tests.
-* Demo data is synthetic; ML numbers show the pipeline works, not real-world accuracy. The activity categoriser starts modest (about 68% cross-validated on its small seed set) and improves as users correct entries.
-* Recurring (RRULE) events are not expanded when importing .ics; no load test was run; schema migrations (Alembic) are not included.
+- **Web App:** `http://localhost:8080`
+- **Backend API docs (Swagger):** `http://localhost:8000/docs`
+- **Health check:** `http://localhost:8080/api/health`
+- **Prometheus metrics:** `http://localhost:8000/api/metrics`
+- **Mailpit test inbox (local SMTP):** `http://localhost:8025`
+
+### Demo Accounts
+
+Seeded automatically while `SEED_DEMO=1` (password for all demo accounts: **`Demo@1234`**). Set `SEED_DEMO=0` for production use with real data.
+
+- `admin@timeai.dev` (Admin)
+- `maya@timeai.dev` (Manager)
+- `arjun@timeai.dev` (Employee — healthy baseline)
+- `priya@timeai.dev` (Employee — burnout pattern)
+- `karthik@timeai.dev` (Employee — procrastination pattern)
+- `divya@timeai.dev` (Employee — light history)
+
+> Note: Automated emails skip synthetic `@timeai.dev` addresses when an external SMTP server is configured, so real inboxes do not receive bounce notifications. Register an account with your own email address to test real SMTP delivery via **Settings → Send test e-mail**.
+
+## Run Locally Without Docker
+
+```bash
+# Backend
+cd backend
+python -m venv .venv
+source .venv/bin/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+
+# Frontend (new terminal)
+cd frontend
+npm install
+npm run dev                 # http://localhost:5173 (proxies /api to :8000)
+```
+
+## Configuration (`.env`)
+
+See [.env.example](.env.example) for all supported variables:
+- `SECRET_KEY`, `POSTGRES_PASSWORD`, `CORS_ORIGINS`, `ACCESS_TOKEN_MINUTES`
+- `SEED_DEMO`, `DEMO_TIMEZONE` (e.g. `Asia/Kolkata`)
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
+- `GOOGLE_API_KEY` (public calendars), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_SYNC_SECONDS`, `PUBLIC_BACKEND_URL`, `FRONTEND_URL`
+
+Never commit `.env` (it is already listed in `.gitignore`).
+
+## Cloud Deployment (Render)
+
+A single-container production [Dockerfile](Dockerfile) and [render.yaml](render.yaml) Blueprint are included. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for step-by-step Render, Caddy/HTTPS, backup, and Google OAuth redirect setup.
+
+## Testing & Validation
+
+```bash
+# Backend test suite (32 tests; SQLite or PostgreSQL via TEST_DATABASE_URL)
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest -q
+
+# AI / ML model evaluation (regenerates docs/ML_VALIDATION.md)
+python scripts/validate_models.py
+
+# Concurrent read load test
+python scripts/load_test.py http://localhost:8000 50 1000
+
+# Frontend build & test suite (37 tests against a live seeded API)
+cd frontend
+npm ci && npm run build && npm test
+```
+
+## Documentation & Submission Reports
+
+- [Requirements Traceability](docs/REQUIREMENTS_TRACEABILITY.md)
+- [Testing & Validation Report](docs/VALIDATION_REPORT.md)
+- [AI / ML Model Validation Report](docs/ML_VALIDATION.md)
+- [Architecture & Database Schema](docs/ARCHITECTURE.md)
+- [API Endpoints Reference](docs/API_ENDPOINTS.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Testing Guide](docs/TESTING.md)
+- [Phase-wise Progress Report](docs/PROGRESS_REPORT.md)
+- [User Stories](docs/USER_STORIES.md) & [Wireframes](docs/WIREFRAMES.md)
+- [Final Submission Checklist](docs/FINAL_SUBMISSION.md)
+- [Screenshots & Live Verification Proofs](docs/screenshots/)

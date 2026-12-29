@@ -6,6 +6,8 @@ from ..database import get_db
 from ..deps import get_current_user
 from ..models import Notification, User
 from ..schemas import NotificationOut
+from ..security import RateLimiter
+from ..services.notifications import send_email
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
@@ -36,3 +38,16 @@ def mark_read(nid: int, user: User = Depends(get_current_user), db: Session = De
 def read_all(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     db.execute(update(Notification).where(Notification.user_id == user.id).values(read=True))
     db.commit()
+
+
+test_mail_limiter = RateLimiter(limit=3, window_seconds=300)
+
+
+@router.post("/test-email")
+def test_email(user: User = Depends(get_current_user)):
+    """Sends a message to your own address so SMTP setup can be verified."""
+    if not test_mail_limiter.check(str(user.id)):
+        raise HTTPException(429, "Too many test e-mails. Try again in a few minutes.")
+    if not send_email(user.email, "Test e-mail", "SMTP is configured correctly. Reminders will arrive at this address."):
+        raise HTTPException(502, "E-mail was not sent. Check the SMTP_* settings and the server log.")
+    return {"sent_to": user.email}

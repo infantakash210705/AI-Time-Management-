@@ -1,6 +1,6 @@
 # API endpoints
 
-73 endpoints, generated from the running application's OpenAPI schema (interactive docs: `/docs` on the backend, e.g. http://localhost:8000/docs). All endpoints except register, login, health, demo-accounts, requirements and the secret calendar feed need `Authorization: Bearer <token>`.
+74 endpoints, generated from the running application's OpenAPI schema (interactive docs: `/docs` on the backend, e.g. http://localhost:8000/docs). All endpoints except register, login, health, demo-accounts, requirements and the secret calendar feed need `Authorization: Bearer <token>`. (`GET /api/metrics` and `GET /api/integrations/google/callback` are excluded from the OpenAPI schema.)
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -43,6 +43,7 @@
 | GET | `/api/meta/requirements` | Requirement-by-requirement delivery status (also rendered on the 'Delivery' page). |
 | GET | `/api/notifications` | List Notifications |
 | POST | `/api/notifications/read-all` | Read All |
+| POST | `/api/notifications/test-email` | Send a test e-mail to the signed-in user to verify SMTP configuration |
 | GET | `/api/notifications/unread-count` | Unread |
 | POST | `/api/notifications/{nid}/read` | Mark Read |
 | GET | `/api/projects` | List Projects |

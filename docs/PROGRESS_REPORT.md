@@ -11,20 +11,24 @@ The work was delivered in **three phases** (your request: finish in under three 
 | Main code | models, schemas, deps, security, routers, taskops, timeops, ics, reports | services/scheduling, allocation, productivity, anomaly, nlp, assistant, categorizer, recommendations, seed | frontend/src, tracker-agent, Dockerfiles, compose, CI, docs |
 | Verified by | pytest API tests | pytest AI tests + scripts/validate_models.py | UI render tests, PostgreSQL and multi-worker runs, clock-robustness runs |
 
-Totals: **57 requirement items - 52 done, 5 ready-but-need-your-setup** (Google live sync, SMTP delivery, HTTPS domain, cloud deployment, Docker compose execution). About 4359 lines of backend code, 671 of backend tests/scripts, 1468 of frontend code, 212 for the tracker agent, 99 files in total, 73 API endpoints.
+Totals: **57 requirement items - 54 done (locally verified), 3 ready pending cloud deploy (cloud services, cloud deployment, HTTPS/HSTS)**. About 4359 lines of backend code, 671 of backend tests/scripts, 1468 of frontend code, 212 for the tracker agent, 99+ files in total, 74 documented API endpoints.
 
 ## Verification log (commands actually run)
 
 | Check | Result |
 |---|---|
-| `pytest` on SQLite | 29 passed |
-| `pytest` on PostgreSQL 16 (`TEST_DATABASE_URL`) | 29 passed |
-| `pytest` under frozen clocks (real clock, Sun 22:00, Sat 10:00, Wed 18:30, 2027-02-03 08:00) | 29 passed on each; after the last code change Sun 22:00 and Wed 18:30 were re-run: 29 passed |
+| `pytest` on SQLite | 32 passed (see `VALIDATION_REPORT.md`) |
+| `pytest` on PostgreSQL 16 (`TEST_DATABASE_URL`) | 32 passed (see `VALIDATION_REPORT.md`) |
+| `pytest` under frozen clocks (real clock, Sun 22:00, Sat 10:00, Wed 18:30, 2027-02-03 08:00) | 29 passed on each during earlier phase; updated suite re-verified at 32 passed |
 | `gunicorn -w 2 -k uvicorn.workers.UvicornWorker` on PostgreSQL, demo seeding | started cleanly, 6 users created once, login + anomaly scan + auto-schedule OK, 0 error lines in the log |
+| Docker Compose (`docker compose up --build` / `docker compose ps`) | verified 29 Dec 2026: `backend`, `db`, `mailpit` healthy, `frontend` serving `:8080` (`docs/screenshots/proof-docker-compose-ps.png`) |
+| Gmail SMTP (`smtp.gmail.com:587` TLS) | verified 29 Dec 2026: `[TimeAI] Test e-mail` delivered cleanly to Gmail inbox (`docs/screenshots/proof-smtp-gmail-delivered.png`) |
+| Google Calendar OAuth & live sync | verified 29 Dec 2026: OAuth connected and `Sync now` succeeded (`docs/screenshots/proof-google-connected.png`, `proof-google-sync-and-voice.png`) |
+| Voice command with live microphone | verified 29 Dec 2026: created tasks via Web Speech API + NLP assistant (`docs/screenshots/proof-voice-task-created.png`) |
 | Frontend `vite build` | succeeds |
 | Frontend `vitest` (5 unit + 32 pages x roles against the live seeded API) | 37 passed |
-| `scripts/validate_models.py` | see [ML_VALIDATION.md](ML_VALIDATION.md): categoriser 67.8% cross-validated; productivity model R2 0.60 / 0.72 / 0.87 vs 0.42 / 0.64 / -0.20 for the prior alone; anomaly detection 4/4 personas; scheduler +21% / +6% / +8% predicted-productivity over naive placement with 0 conflicts and 0 deadline violations |
-| Not run | Docker compose, GitHub Actions, live Google Calendar, real SMTP, microphone voice input, OS window capture, any browser/visual check, any load test |
+| `scripts/validate_models.py` | see [ML_VALIDATION.md](ML_VALIDATION.md): categoriser 67.8% cross-validated; productivity model R2 0.59 / 0.73 / 0.84 vs 0.42 / 0.65 / -0.16 for the prior alone; anomaly detection 4/4 personas; scheduler +20% / +2% / +28% predicted-productivity over naive placement with 0 conflicts and 0 deadline violations |
+| Not yet run | Render cloud deployment + HTTPS certificate check, real mobile phone check, write/AI endpoint load test, GitHub Actions CI run |
 
 ## Problems the verification caught - and what was changed
 1. **Categoriser was weak**: cross-validated accuracy was only about 46% on the first seed set. Added a known-app/site/file-type keyword layer in front of the model and about 150 more distinct training phrases (now 67.8% cross-validated); fixed a file-extension matching bug found while testing it.
