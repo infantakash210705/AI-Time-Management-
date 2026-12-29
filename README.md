@@ -2,6 +2,10 @@
 
 Full-stack task, calendar, and productivity management system with AI scheduling, productivity prediction, burnout/procrastination anomaly detection, NLP/voice commands, automatic time tracking, email reminders, and Google Calendar / ICS synchronization.
 
+- **Live Deployed Application (HTTPS):** https://timeai-xmcj.onrender.com
+- **Live Health Check:** https://timeai-xmcj.onrender.com/api/health
+- **GitHub Repository:** https://github.com/infantakash210705/AI-Time-Management-
+
 ## Key Features
 
 - **User & Team Management:** JWT authentication, bcrypt password hashing, RBAC (`employee`, `manager`, `admin`), login rate limiting, audit log, GDPR-style JSON data export & account deletion.

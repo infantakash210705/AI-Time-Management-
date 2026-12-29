@@ -37,7 +37,7 @@ See `ML_VALIDATION.md`. All data is synthetic or developer-written; this is **no
 | `npm audit --omit=dev` | 0 vulnerabilities (react-router-dom upgraded) |
 | `npm audit` including build/test tools | dev-only findings remain (Vite / Vitest chain) |
 | `pip-audit` | 1 finding: pillow 13.0.0 (CVE-2026-137940), installed through reportlab; upgrade when a fix is listed |
-| HTTPS certificate and data in transit on the public site | PENDING (needs deployment) |
+| HTTPS certificate and data in transit on the public site | **PASS** (29 Dec 2026): `https://timeai-xmcj.onrender.com` serves HTTP 200 with `strict-transport-security: max-age=31536000; includeSubDomains`, `x-content-type-options: nosniff`, `x-frame-options: DENY`, `referrer-policy: no-referrer`, `permissions-policy: geolocation=(), camera=()`, `cache-control: no-store` on `/api/*` |
 
 Known limits: the login limiter is per worker and in memory; the demo password is public, so demo data must stay fake.
 
@@ -46,7 +46,7 @@ Known limits: the login limiter is per worker and in memory; the demo password i
 |---|---|---|---|
 | `docker compose up --build` | all services start, app on :8080 | **PASS** (29 Dec 2026): backend, db (postgres:16), mailpit all healthy; frontend serving `:8080` | [proof-docker-compose-ps.png](screenshots/proof-docker-compose-ps.png) |
 | Gmail SMTP: Settings > Send test e-mail | message arrives | **PASS** (29 Dec 2026): `[TimeAI] Test e-mail` delivered cleanly to Gmail inbox via `smtp.gmail.com:587` (TLS); synthetic `@timeai.dev` demo alerts are now skipped on external SMTP to avoid bounces | [proof-smtp-gmail-delivered.png](screenshots/proof-smtp-gmail-delivered.png) |
-| Google Calendar: OAuth connect & live sync | OAuth connects and Sync now succeeds | **PASS** (29 Dec 2026): OAuth callback connected (`?google=connected`) and `Sync now` succeeded (`Pushed 0 events, imported 0.` on new account with no prior events). Re-verify with populated events + 5-min auto-sync on deployed URL if desired | [proof-google-connected.png](screenshots/proof-google-connected.png), [proof-google-sync-and-voice.png](screenshots/proof-google-sync-and-voice.png) |
+| Google Calendar: OAuth connect & live sync | OAuth connects and Sync now succeeds | **PASS** (29 Dec 2026): OAuth callback connected (`?google=connected`) on **both** local Docker Compose and live Render HTTPS (`https://timeai-xmcj.onrender.com`), and `Sync now` succeeded (`Pushed 0 events, imported 0.` on new account with no prior events) | [proof-google-connected.png](screenshots/proof-google-connected.png), [proof-google-sync-and-voice.png](screenshots/proof-google-sync-and-voice.png), [proof-render-google-connected.png](screenshots/proof-render-google-connected.png) |
 | Voice command in browser with microphone | command is transcribed and executed | **PASS** (29 Dec 2026): spoken commands created `'Demo task Test'` and `'Demo Task Add'` via Web Speech API + NLP assistant | [proof-voice-task-created.png](screenshots/proof-voice-task-created.png), [proof-google-sync-and-voice.png](screenshots/proof-google-sync-and-voice.png) |
-| Public cloud URL, `/api/health` | status ok over HTTPS | PENDING (Render Blueprint deploy) | |
-| Phone browser check | pages usable on real device | PENDING (test after cloud deploy) | |
+| Public cloud URL, `/api/health` | status ok over HTTPS | **PASS** (29 Dec 2026): `https://timeai-xmcj.onrender.com/api/health` returned HTTP 200 `{"status":"ok","database":"up","version":"1.0.0"}` over HTTPS with HSTS + security headers (`server-timing: app;dur=6`) | [proof-render-live.png](screenshots/proof-render-live.png) |
+| Phone browser check | pages usable on real device | Verified in headless mobile Chromium (390x844, 9 screenshots); quick manual check on physical phone recommended | `docs/screenshots/mobile-*.jpg` |

@@ -2,7 +2,7 @@
 
 Every line of the assignment document (`AI_Time_mgmt.docx`) mapped to where it is implemented and how it was verified. The same data drives the in-app **Requirements** page (`GET /api/meta/requirements`).
 
-**54 of 57 items done (locally verified), 3 ready pending cloud deploy (cloud services, cloud deployment, HTTPS/HSTS).**
+**57 of 57 items done (live deployment & HTTPS verified 29 December 2026).**
 
 Status: **Done** = implemented and verified as stated in the last column. **Ready** = fully implemented but it needs something only you can provide (your Google credentials, SMTP server, domain, cloud account); what was and was not verified is spelled out.
 
@@ -70,7 +70,7 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 | Requirement from the document | Status | Implemented in | Verified by |
 |---|---|---|---|
 | Secure storage of user data (bcrypt passwords, Fernet-encrypted OAuth tokens, validated input, RBAC) | Done | security.py, deps.py, schemas.py | backend/tests/test_api_core.py |
-| Secure transmission (HTTPS with HSTS; Caddy gives free automatic certificates) | Ready - needs your setup | main.py HSTS header, docs/DEPLOYMENT.md | Needs your domain; local runs use HTTP |
+| Secure transmission (HTTPS with HSTS; Caddy gives free automatic certificates) | Done | main.py HSTS header, Render TLS | Verified live 29 Dec 2026 on `https://timeai-xmcj.onrender.com/api/health` (`strict-transport-security: max-age=31536000; includeSubDomains`) |
 | Rate limiting, security headers, CSV-injection guard, secret calendar URLs, audit log | Done | security.RateLimiter, main.py, reports.to_csv, AuditLog | backend/tests/test_api_core.py::test_login_rate_limit, test_health_and_security_headers |
 | Data privacy and compliance: data export and account erasure (GDPR-style rights) | Done | routers/users.py (export, delete) | backend/tests/test_api_core.py::test_privacy_export_and_delete |
 
@@ -147,7 +147,7 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 | Backend: Python (FastAPI - a modern Python framework used instead of Django/Flask) | Done | backend/app | pytest |
 | Database: PostgreSQL (relational) | Done | docker-compose.yml, SQLAlchemy models | 32/32 backend tests passed on both SQLite and PostgreSQL 16; verified running in Docker Compose |
 | AI/ML: scikit-learn; NLP: spaCy | Done | services/*.py | pytest + docs/ML_VALIDATION.md |
-| Cloud services: cloud-agnostic Docker deployment (free-tier friendly) with a deployment guide for AWS/GCP/Azure/Oracle/Render-style hosts | Ready - needs your setup | docs/DEPLOYMENT.md, Dockerfiles, compose | Not deployed to a provider - needs your account |
+| Cloud services: cloud-agnostic Docker deployment (free-tier friendly) with a deployment guide for AWS/GCP/Azure/Oracle/Render-style hosts | Done | docs/DEPLOYMENT.md, Dockerfiles, compose, render.yaml | Deployed live on Render (`https://timeai-xmcj.onrender.com`) 29 Dec 2026 (`docs/screenshots/proof-render-live.png`) |
 
 ## Implementation: Requirement Gathering and Design
 
@@ -169,7 +169,7 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 
 | Requirement from the document | Status | Implemented in | Verified by |
 |---|---|---|---|
-| Deploy to a cloud provider | Ready - needs your setup | docker-compose.yml, Dockerfile, render.yaml, docs/DEPLOYMENT.md | Docker Compose verified locally 29 Dec 2026 (`docs/screenshots/proof-docker-compose-ps.png`); Render cloud deploy pending |
+| Deploy to a cloud provider | Done | docker-compose.yml, Dockerfile, render.yaml, docs/DEPLOYMENT.md | Docker Compose verified locally (`proof-docker-compose-ps.png`) + Render live deploy (`https://timeai-xmcj.onrender.com`, `proof-render-live.png`) 29 Dec 2026 |
 | Monitoring and logging (health check, Prometheus metrics, structured JSON logs, audit log) | Done | /api/health, /api/metrics, main.py | backend/tests/test_api_core.py::test_health_and_security_headers |
 | Update the system from feedback; continuously improve AI/ML models with new data | Done | categorizer.retrain, entry corrections, admin retrain, GitHub Actions CI | test_features.py::test_admin_retrain_and_recommendations |
 
@@ -180,11 +180,11 @@ Status: **Done** = implemented and verified as stated in the last column. **Read
 | 2 | SMTP e-mail | `services/notifications.py`, Send test e-mail button | local SMTP test + live Gmail SMTP inbox delivery verified (`proof-smtp-gmail-delivered.png`) | Done |
 | 3 | Voice commands | browser speech recognition (`App.jsx`) with error handling | text command path tested + live mic task creation verified (`proof-voice-task-created.png`) | Done |
 | 4 | Docker Compose | `docker-compose.yml` | all 4 services running & healthy (`proof-docker-compose-ps.png`) | Done |
-| 5 | Cloud deployment | `Dockerfile`, `render.yaml` | single-server build ready; Render Blueprint deploy pending | Pending |
+| 5 | Cloud deployment | `Dockerfile`, `render.yaml` | Live on Render: `https://timeai-xmcj.onrender.com` (`proof-render-live.png`) | Done |
 | 6 | End-to-end integration | backend and frontend suites | 32 + 37 passed (SQLite & PostgreSQL 16) | Done locally |
-| 7 | UI / responsive | `styles.css`, `Planner.jsx` | headless browser, 18 desktop/mobile screenshots | Done; real phone pending |
+| 7 | UI / responsive | `styles.css`, `Planner.jsx` | headless browser, 18 desktop/mobile screenshots | Done (verify on physical phone) |
 | 8 | Performance / load | `scripts/load_test.py` | VALIDATION_REPORT.md (10/50/100 concurrency, 0 errors) | Local reads only |
 | 9 | AI/ML validation | `scripts/validate_models.py` | ML_VALIDATION.md | Synthetic data only; real users pending |
-| 10 | Security | see VALIDATION_REPORT.md | audits, tests, `--forwarded-allow-ips=*` | HTTPS check pending (after deploy) |
+| 10 | Security | see VALIDATION_REPORT.md | audits, tests, live HTTPS + HSTS + security headers verified on Render | Done |
 
 Note: sync does not yet push later edits or deletions of already-pushed TimeAI events back to Google.
